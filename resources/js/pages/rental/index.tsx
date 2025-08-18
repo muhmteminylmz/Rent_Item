@@ -21,15 +21,18 @@ interface Rental {
     status: string;
     owner: {
         name: string;
+        id: number;
     };
     renter: {
         name: string;
+        id: number;
     };
 }
 
 interface PageProps extends Record<string, unknown> {
     rentals: Rental[];
     user_id: number;
+    is_admin: boolean;
 }
 
 const statusColorMap: Record<string, string> = {
@@ -43,7 +46,11 @@ const statusColorMap: Record<string, string> = {
 };
 
 export default function Index() {
-    const { rentals } = usePage<PageProps>().props;
+    const { rentals, user_id, is_admin } = usePage<PageProps>().props;
+
+    const filteredRentals = is_admin
+        ? rentals
+        : rentals.filter(rental => rental.renter.id === user_id || rental.owner.id === user_id);
 
     return (
         <div className="p-8 max-w-6xl mx-auto text-gray-900 dark:text-white">
@@ -53,7 +60,7 @@ export default function Index() {
 
             </div>
 
-            {rentals.length === 0 ? (
+            {filteredRentals.length === 0 ? (
                 <p>Hiç kiralama talebi bulunamadı.</p>
             ) : (
                 <div className="overflow-x-auto">
@@ -70,7 +77,7 @@ export default function Index() {
                         </tr>
                         </thead>
                         <tbody>
-                        {rentals.map((rental) => (
+                        {filteredRentals.map((rental) => (
                             <tr key={rental.id} className="border-t border-gray-300 dark:border-gray-600">
                                 <td className="p-4">{rental.item.title}</td>
                                 <td className="p-4">{rental.renter?.name || "-"}</td>

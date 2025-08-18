@@ -1,6 +1,5 @@
 import React from 'react';
-import { Link, router } from '@inertiajs/react';
-import { ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { Link, usePage} from '@inertiajs/react';
 import BackButtonCustom from '@/components/custom/back-button-custom';
 
 type Category = {
@@ -11,11 +10,13 @@ type Category = {
 
 type Props = {
     categories: Category[];
+    is_admin: boolean;
     message?: string;
 };
 
 
 export default function Index({ categories, message }: Props) {
+    const {is_admin} = usePage<Props>().props;
 
     return (
         <div className="min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white p-6">
@@ -30,12 +31,14 @@ export default function Index({ categories, message }: Props) {
                     </p>
                 )}
 
-                <Link
-                    href="/category/create"
-                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded inline-block mb-6 transition"
-                >
-                    + Yeni Kategori
-                </Link>
+                {is_admin && (
+                    <Link
+                        href="/category/create"
+                        className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded inline-block mb-6 transition"
+                    >
+                        + Yeni Kategori
+                    </Link>
+                )}
 
                 <ul className="list-disc list-inside space-y-4">
                     {categories.map((category: Category) => (
@@ -44,17 +47,22 @@ export default function Index({ categories, message }: Props) {
                                 {category.name} <span className="text-sm text-gray-500 dark:text-gray-400">({category.slug})</span>
                             </div>
                             <div className="mt-1 space-x-3 text-sm">
-                                <Link href={`/category/edit/${category.id}`} className="text-blue-600 dark:text-blue-400 hover:underline">
-                                    Düzenle
-                                </Link>
-                                <Link
+                                {is_admin && (
+
+                                    <Link href={`/category/edit/${category.id}`} className="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Düzenle
+                                    </Link>
+                                )}
+                                {is_admin && (
+                                    <Link
                                     href={`/category/delete/${category.id}`}
-                                    method="delete"
-                                    as="button"
-                                    className="text-red-600 dark:text-red-400 hover:underline"
-                                >
-                                    Sil
-                                </Link>
+                                method="delete"
+                                as="button"
+                                className="text-red-600 dark:text-red-400 hover:underline"
+                            >
+                                Sil
+                            </Link>
+                                    )}
                                 <Link href={`/category/${category.id}`} className="text-gray-600 dark:text-gray-300 hover:underline">
                                     Detay
                                 </Link>

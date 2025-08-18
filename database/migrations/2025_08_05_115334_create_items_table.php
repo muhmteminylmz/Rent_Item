@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use App\enums\ItemStatus;
 
 return new class extends Migration
 {
@@ -23,7 +24,8 @@ return new class extends Migration
             $table->string('location')->nullable();
             $table->date('available_from')->nullable();
             $table->date('available_until')->nullable();
-            $table->enum('status', ['available', 'rented', 'inactive'])->default('available');
+
+            $table->enum('status', ItemStatus::values())->default(ItemStatus::AVAILABLE->value);
             $table->timestamps();
         });
     }

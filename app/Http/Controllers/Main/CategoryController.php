@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Main;
 
+use App\Exception\AuthException;
+use App\helpers\utilities;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Category\StoreCategoryRequest;
 use App\Http\Requests\Category\UpdateCategoryRequest;
 use App\Http\Services\spec\ICategoryService;
+use App\Models\Category;
 use Inertia\Inertia;
 
 class CategoryController extends Controller
@@ -21,12 +24,16 @@ class CategoryController extends Controller
 
         return Inertia::render('category/index', [
             'categories' => $categories,
+            'is_admin' => utilities::is_admin(),
             'message' => 'Kategoriler başarıyla listelendi.',
         ]);
     }
 
     public function create()
     {
+        if ($this->authorize('create')) {
+            throw new AuthException("Bu islemi yapmak icin yetkiniz yok.");
+        }
         return Inertia::render('category/create', [
             'message' => 'Yeni kategori oluşturabilirsiniz.',
         ]);
@@ -54,6 +61,10 @@ class CategoryController extends Controller
 
     public function edit(string $id)
     {
+        if ($this->authorize('create')) {
+            throw new AuthException("Bu islemi yapmak icin yetkiniz yok.");
+        }
+
         $category = $this->categoryService->getById($id);
 
         return Inertia::render('category/edit', [
@@ -74,6 +85,10 @@ class CategoryController extends Controller
 
     public function destroy(string $id)
     {
+        if ($this->authorize('create')) {
+            throw new AuthException("Bu islemi yapmak icin yetkiniz yok.");
+        }
+
         $this->categoryService->delete($id);
 
         return redirect()->route('category.index')

@@ -45,7 +45,7 @@ class ItemService implements IItemService
         $item = $this->getById($id);
 
         //TODO updateStatus ile status kotrnol yapilarak degistiriliyor, ancak ardından update ile tekrar değiştiriliyor.
-        $this->updateStatus($id, $item->status);
+        $this->updateStatus($id, $item->status->value);
 
         $item->update($validated);
 
@@ -81,7 +81,7 @@ class ItemService implements IItemService
         $current = $item->status;
 
         $validTransitions = match ($current) {
-            ItemStatus::AVAILABLE => [ItemStatus::RENTED, ItemStatus::UNAVAILABLE],
+            ItemStatus::AVAILABLE => [ItemStatus::RENTED, ItemStatus::UNAVAILABLE, ItemStatus::AVAILABLE],
             ItemStatus::RENTED, ItemStatus::UNAVAILABLE => [ItemStatus::AVAILABLE],
         };
 

@@ -7,15 +7,29 @@ interface Item {
     title: string;
     description?: string;
     status: string;
+    user_id: number;
+}
+
+interface User {
+    id: number;
+    name: string;
+    email: string;
 }
 
 interface PageProps extends Record<string, unknown> {
     items: Item[];
+    auth: {
+        user: User;
+    }
     message?: string;
 }
 
 export default function Index() {
-    const { items, message } = usePage<PageProps>().props;
+    const { items, auth: { user } , message } = usePage<PageProps>().props;
+
+    function isOwner(item: Item): boolean {
+        return item.user_id === user.id;
+    }
 
     return (
         <div className="p-8 max-w-6xl mx-auto text-gray-900 dark:text-white">
@@ -77,20 +91,28 @@ export default function Index() {
                                     >
                                         Görüntüle
                                     </Link>
-                                    <Link
-                                        href={route("item.edit", item.id)}
-                                        className="px-3 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition"
-                                    >
-                                        Düzenle
-                                    </Link>
-                                    <Link
-                                        as="button"
-                                        method="delete"
-                                        href={route("item.destroy", item.id)}
-                                        className="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition"
-                                    >
-                                        Sil
-                                    </Link>
+
+                                    {isOwner(item) && (
+
+                                        <Link
+                                            href={route("item.edit", item.id)}
+                                            className="px-3 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition"
+                                        >
+                                            Düzenle
+                                        </Link>
+                                    )}
+                                    {isOwner(item) && (
+
+                                        <Link
+                                            as="button"
+                                            method="delete"
+                                            href={route("item.destroy", item.id)}
+                                            className="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition"
+                                        >
+                                            Sil
+                                        </Link>
+                                    )}
+
                                 </td>
                             </tr>
                         ))

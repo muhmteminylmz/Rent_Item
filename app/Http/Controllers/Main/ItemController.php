@@ -25,9 +25,11 @@ class ItemController extends Controller
     public function index()
     {
         $items = $this->itemService->getAll();
+        $user = auth()->user();
 
         return Inertia::render('item/index', [
             'items' => $items,
+            'user' => $user,
             'message' => 'Itemler başarıyla listelendi.',
         ]);
     }
@@ -82,7 +84,7 @@ class ItemController extends Controller
     {
         $item = $this->itemService->getById($id);
 
-        if ($item->user_id !== auth()->id) {
+        if ($item->user_id !== auth()->user()->id) {
             throw new AuthException('Bu itemi güncelleme yetkiniz yok.');
         }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Main;
 use App\enums\ItemStatus;
 use App\enums\RentStatus;
 use App\Exception\AuthException;
+use App\helpers\utilities;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Rental\UpdateRentalRequest;
 use App\Http\Requests\Rental\StoreRentalRequest;
@@ -37,6 +38,7 @@ class RentalController extends Controller
         return Inertia::render('rental/index', [
             'rentals' => $rentals,
             'user_id' => $user->id,
+            'is_admin' => utilities::is_admin(),
         ]);
     }
 
@@ -46,6 +48,10 @@ class RentalController extends Controller
     public function create(Request $request)
     {
         $items = $this->itemService->getAvailableItems();
+
+        if (!$this->authorize('rent', $this->itemService->getById($request->item_id))) {
+            throw new AuthException("Bu islemi yapmak icin yetkiniz yok.");
+        }
 
         $selectedItem = $request->query('item_id')
             ? $items->firstWhere('id', (int)$request->query('item_id'))
