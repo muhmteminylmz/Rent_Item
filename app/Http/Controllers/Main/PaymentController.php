@@ -19,7 +19,7 @@ class PaymentController extends Controller
         $this->paymentService = new PaymentService();
     }
 
-    public function makePayment(Request $request)
+    public function makePayment(StorePaymentRequest $request)
     {
         $result = $this->paymentService->pay([
             'price' => '1',
@@ -47,29 +47,5 @@ class PaymentController extends Controller
             return response()->json(['error' => $result->getErrorMessage()], 400);
         }
         }
-        function store(StorePaymentRequest $request)
-        {
-            $payment = Payment::create($request->validated());
-            return new PaymentResource($payment);
-        }
 
-        public
-        function update(StorePaymentRequest $request, Payment $payment)
-        {
-            $payment->update($request->validated());
-            return new PaymentResource($payment);
-        }
-
-        public
-        function show(Payment $payment)
-        {
-            return new PaymentResource($payment);
-        }
-
-        public
-        function destroy(Payment $payment)
-        {
-            $payment->delete();
-            return response()->json(['message' => 'Payment deleted successfully']);
-        }
     }
