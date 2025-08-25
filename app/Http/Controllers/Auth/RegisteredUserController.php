@@ -48,6 +48,8 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
+        session(['user' => Auth::user()]);
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 }

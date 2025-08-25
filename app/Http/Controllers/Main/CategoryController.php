@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Main;
 
 use App\Exception\AuthException;
-use App\helpers\utilities;
+use App\Helpers\helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Category\StoreCategoryRequest;
 use App\Http\Requests\Category\UpdateCategoryRequest;
@@ -13,7 +13,6 @@ use Inertia\Inertia;
 
 class CategoryController extends Controller
 {
-
     public function __construct(private ICategoryService $categoryService)
     {
     }
@@ -24,16 +23,17 @@ class CategoryController extends Controller
 
         return Inertia::render('category/index', [
             'categories' => $categories,
-            'is_admin' => utilities::is_admin(),
+            'is_admin' => helpers::is_admin(),
             'message' => 'Kategoriler başarıyla listelendi.',
         ]);
     }
 
     public function create()
     {
-        if ($this->authorize('create')) {
+        if (!helpers::is_admin()) {
             throw new AuthException("Bu islemi yapmak icin yetkiniz yok.");
         }
+
         return Inertia::render('category/create', [
             'message' => 'Yeni kategori oluşturabilirsiniz.',
         ]);
@@ -51,6 +51,7 @@ class CategoryController extends Controller
 
     public function show(string $id)
     {
+        $category = Category::query()->where('slug', $id)->firstOrFail();
         $category = $this->categoryService->getById($id);
 
         return Inertia::render('category/show', [
@@ -61,8 +62,10 @@ class CategoryController extends Controller
 
     public function edit(string $id)
     {
-        if ($this->authorize('create')) {
-            throw new AuthException("Bu islemi yapmak icin yetkiniz yok.");
+        try {
+            $this->authorize('create');
+        } catch (AuthException $e) {
+            throw new AuthException($e->getMessage());
         }
 
         $category = $this->categoryService->getById($id);
@@ -85,8 +88,10 @@ class CategoryController extends Controller
 
     public function destroy(string $id)
     {
-        if ($this->authorize('create')) {
-            throw new AuthException("Bu islemi yapmak icin yetkiniz yok.");
+        try {
+            $this->authorize('create');
+        } catch (AuthException $e) {
+            throw new AuthException($e->getMessage());
         }
 
         $this->categoryService->delete($id);

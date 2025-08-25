@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Main;
 use App\enums\ItemStatus;
 use App\enums\RentStatus;
 use App\Exception\AuthException;
-use App\helpers\utilities;
+use App\Helpers\helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Rental\UpdateRentalRequest;
 use App\Http\Requests\Rental\StoreRentalRequest;
@@ -38,7 +38,7 @@ class RentalController extends Controller
         return Inertia::render('rental/index', [
             'rentals' => $rentals,
             'user_id' => $user->id,
-            'is_admin' => utilities::is_admin(),
+            'is_admin' => helpers::is_admin(),
         ]);
     }
 

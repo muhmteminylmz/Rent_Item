@@ -5,7 +5,7 @@ namespace App\Http\Services\impl;
 use App\Exception\AuthException;
 use App\Exception\ConflictException;
 use App\Exception\ResourceNotFoundException;
-use App\helpers\utilities;
+use App\Helpers\helpers;
 use App\Http\Services\spec\ICategoryService;
 use App\Models\Category;
 
@@ -30,7 +30,7 @@ class CategoryService implements ICategoryService
 
     public function create($validated)
     {
-        if (!utilities::is_admin()){
+        if (!helpers::is_admin()){
             throw new AuthException("Bu islemi yapmak icin yetkiniz yok.");
         }
 
@@ -47,7 +47,7 @@ class CategoryService implements ICategoryService
 
     public function update($id, $validated)
     {
-        if (!utilities::is_admin()){
+        if (!helpers::is_admin()){
             throw new AuthException("Bu islemi yapmak icin yetkiniz yok.");
         }
 
@@ -60,7 +60,7 @@ class CategoryService implements ICategoryService
 
     public function delete($id)
     {
-        if (!utilities::is_admin()){
+        if (!helpers::is_admin()){
             throw new AuthException("Bu islemi yapmak icin yetkiniz yok.");
         }
 
